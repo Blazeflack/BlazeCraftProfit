@@ -68,9 +68,16 @@ local function showTooltip()
     GameTooltip:AddDoubleLine("Ingredients", "Total: Minimum / Market value")
     for _, material in ipairs(result.materials or {}) do
         local name = C_Item.GetItemInfo(material.itemID) or ("Item " .. material.itemID)
+        local function cost(column)
+            if material.unpricedBoP and not material.costs[column] then return "|cff999999BoP|r" end
+            return ns.Money(material.costs[column])
+        end
         GameTooltip:AddDoubleLine(string.format("%g x %s", material.quantity, name),
-            ns.Money(material.costs[1]) .. "  /  " .. ns.Money(material.costs[2]),
+            cost(1) .. "  /  " .. cost(2),
             1, 1, 1, 1, 1, 1)
+    end
+    if result.hasUnpricedBoP then
+        GameTooltip:AddLine("Totals exclude Bind on Pickup (BoP) ingredients where prices are missing.", 1, 0.8, 0.3, true)
     end
     if result.materialsComplete == false then
         GameTooltip:AddLine("Some required ingredients could not be determined.", 1, 0.6, 0.3, true)

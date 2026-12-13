@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3 — 2026-12-13
+
+- Missing prices for Bind on Pickup (BoP) ingredients no longer cause crafting costs and profits to display as Unknown. Known prices are still included in calculations.
+- The ingredient tooltip now displays BoP instead of Unknown for unpriced soulbound ingredients and explains when they are excluded from calculations.
+
 ## 0.1.2 — 2026-11-28
 
 - The tooltip shown when hovering over the table now includes a per-ingredient breakdown of crafting costs.

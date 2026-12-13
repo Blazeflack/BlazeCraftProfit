@@ -47,6 +47,11 @@ function ns.Materials(schematic, allocations)
     return materials, complete
 end
 
+local function getBindType(itemID)
+    local _, _, _, _, _, _, _, _, _, _, _, _, _, bindType = C_Item.GetItemInfo(itemID)
+    return ns.Number(bindType)
+end
+
 function ns.Calculate(schematic, allocations, outputItemID, market, saleable)
     local materials, complete = ns.Materials(schematic, allocations)
     local result = { costs = {}, profits = { {}, {} }, market = market, materials = materials, materialsComplete = complete }
@@ -54,12 +59,16 @@ function ns.Calculate(schematic, allocations, outputItemID, market, saleable)
     for _, material in ipairs(materials) do
         local minimum, value = ns.MaterialPrices(material.itemID, market)
         local prices = { minimum, value }
+        if (not minimum or not value) and getBindType(material.itemID) == 1 then
+            material.unpricedBoP = true
+            result.hasUnpricedBoP = true
+        end
         material.costs = {}
         for column = 1, 2 do
             if prices[column] then
                 material.costs[column] = prices[column] * material.quantity
                 sums[column] = sums[column] + material.costs[column]
-            else
+            elseif not material.unpricedBoP then
                 known[column] = false
             end
         end
@@ -101,8 +110,7 @@ function ns.ReadRecipe(form)
     local saleable = false
     local itemBindType
     if itemID then
-        local _, _, _, _, _, _, _, _, _, _, _, _, _, bindType = C_Item.GetItemInfo(itemID)
-        itemBindType = ns.Number(bindType)
+        itemBindType = getBindType(itemID)
         -- Uncached or bound outputs must not acquire a speculative AH profit.
         saleable = itemBindType == 0 or itemBindType == 2 or itemBindType == 3
     end

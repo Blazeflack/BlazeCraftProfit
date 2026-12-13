@@ -26,7 +26,9 @@ without profit columns.
 Vendor purchase prices take priority in both cost calculations. Opening a merchant records
 money-only, unlimited-stock offers at their per-item price. Prices are saved per character,
 including the discount offered on that visit. Until a price is learned, Goldwright prices apply.
-Owned materials still count at their full price. Missing required prices show **Unknown**.
+Owned materials still count at their full price. For Bind on Pickup ingredients, each
+missing price appears as **BoP** and is excluded from that column's cost and profit
+calculations. Other missing required prices show **Unknown**.
 
 Install alongside [**Goldwright**](https://www.curseforge.com/wow/addons/goldwright) and its appropriate price data. Without auction data, known
 vendor material costs can still be shown, but auction-dependent values remain unknown.
