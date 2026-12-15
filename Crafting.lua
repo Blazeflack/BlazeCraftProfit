@@ -52,7 +52,40 @@ local function getBindType(itemID)
     return ns.Number(bindType)
 end
 
-function ns.Calculate(schematic, allocations, outputItemID, market, saleable)
+local professionsTree, masterChefSpell, cooking = 1187, 1225457, 185
+local cachedConfig, cachedRank
+
+function ns.ResetMasterChef()
+    cachedConfig, cachedRank = nil, nil
+end
+
+local function masterChefRank(recipeID)
+    if not C_Traits or not C_TradeSkillUI.GetProfessionInfoByRecipeID then return end
+    local profession = C_TradeSkillUI.GetProfessionInfoByRecipeID(recipeID)
+    if not profession or (ns.Number(profession.professionID) ~= cooking
+        and ns.Number(profession.parentProfessionID) ~= cooking) then return end
+
+    local config = ns.Positive(C_Traits.GetConfigIDByTreeID(professionsTree))
+    if not config then return end
+    if cachedConfig == config then return cachedRank end
+    for _, id in ipairs(C_Traits.GetTreeNodes(professionsTree) or {}) do
+        local node = C_Traits.GetNodeInfo(config, id)
+        local active = node and node.activeEntry
+        local entryID = active and ns.Positive(active.entryID)
+        local entry = entryID and C_Traits.GetEntryInfo(config, entryID)
+        local definitionID = entry and ns.Positive(entry.definitionID)
+        local definition = definitionID and C_Traits.GetDefinitionInfo(definitionID)
+        if definition and ns.Number(definition.spellID) == masterChefSpell then
+            local rank = ns.Number(node.activeRank)
+            if rank and rank >= 0 and rank <= 5 then
+                cachedConfig, cachedRank = config, rank
+                return rank
+            end
+        end
+    end
+end
+
+function ns.Calculate(schematic, allocations, outputItemID, market, saleable, chefRank)
     local materials, complete = ns.Materials(schematic, allocations)
     local result = { costs = {}, profits = { {}, {} }, market = market, materials = materials, materialsComplete = complete }
     local sums, known = { 0, 0 }, { complete, complete }
@@ -79,6 +112,11 @@ function ns.Calculate(schematic, allocations, outputItemID, market, saleable)
     local low, high = ns.Positive(schematic.quantityMin), ns.Positive(schematic.quantityMax)
     if low and high and high >= low then
         result.quantity = (low + high) / 2
+        if chefRank and chefRank > 0 then
+            -- A proc adds one item even when the recipe already produces several.
+            result.masterChefRank = chefRank
+            result.quantity = result.quantity + chefRank / 10
+        end
         result.variableOutput = low ~= high
         result.quantityMin, result.quantityMax = low, high
     end
@@ -117,7 +155,8 @@ function ns.ReadRecipe(form)
     -- A direct enchant modifies a target item: its AH value is not recipe revenue.
     -- Pricing scrolls would also require a verified scroll mapping and vellum cost.
     if info.isEnchantingRecipe then saleable = false end
-    local result = ns.Calculate(schematic, allocations, itemID, ns.Market(), saleable)
+    local chefRank = saleable and masterChefRank(info.recipeID)
+    local result = ns.Calculate(schematic, allocations, itemID, ns.Market(), saleable, chefRank)
     -- ItemBind.OnAcquire = 1 in Forever's ItemConstantsDocumentation.
     result.isBindOnPickup = itemBindType == 1 and not info.isEnchantingRecipe
     if schematic.isRecraft or info.isSalvageRecipe or info.isGatheringRecipe then

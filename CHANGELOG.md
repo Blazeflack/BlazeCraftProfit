@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4 — 2026-12-15
+
+- Cooking profit estimates now automatically account for your character's Master Chef Legacy talent, including the chance to create one extra item per craft.
+- The tooltip now displays your Master Chef rank, bonus chance and how bonus items affect estimated profit.
+
 ## 0.1.3 — 2026-12-13
 
 - Missing prices for Bind on Pickup (BoP) ingredients no longer cause crafting costs and profits to display as Unknown. Known prices are still included in calculations.

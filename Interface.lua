@@ -83,6 +83,11 @@ local function showTooltip()
         GameTooltip:AddLine("Some required ingredients could not be determined.", 1, 0.6, 0.3, true)
     end
     GameTooltip:AddLine(" ")
+    if result.masterChefRank then
+        GameTooltip:AddLine(string.format("Master Chef (%d/5)", result.masterChefRank), 1, 0.82, 0)
+        GameTooltip:AddLine(string.format("%d%% chance to create one extra item.", result.masterChefRank * 10), 1, 1, 1, true)
+        GameTooltip:AddLine("Estimated profit includes the average value of bonus items.", 1, 1, 1, true)
+    end
     if result.market and not costsOnly then
         GameTooltip:AddLine(string.format("AH fee of %g%% is included in profit calculations. Failed auctions will lower the profit as deposit is lost.", result.market.cut * 100), 1, 1, 1, true)
     elseif not result.market then
@@ -290,6 +295,9 @@ events:SetScript("OnEvent", function(_, event, name)
         if name == addonName or name == "Goldwright" or name == "Blizzard_Professions" then attach() end
     elseif event == "PLAYER_LOGIN" or event == "PLAYER_REGEN_ENABLED" or event == "TRADE_SKILL_SHOW" then
         attach()
+    elseif event == "TRAIT_CONFIG_UPDATED" or event == "TRAIT_CONFIG_LIST_UPDATED" then
+        ns.ResetMasterChef()
+        schedule()
     elseif event == "MERCHANT_SHOW" then
         merchantOpen = true
         ns.ReadMerchant()
@@ -306,6 +314,7 @@ events:SetScript("OnEvent", function(_, event, name)
 end)
 
 for _, event in ipairs({
+    "TRAIT_CONFIG_UPDATED", "TRAIT_CONFIG_LIST_UPDATED",
     "ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_REGEN_ENABLED", "TRADE_SKILL_SHOW", "TRADE_SKILL_CLOSE",
     "TRADE_SKILL_DETAILS_UPDATE", "TRADE_SKILL_LIST_UPDATE", "TRADE_SKILL_DATA_SOURCE_CHANGED",
     "CRAFTING_DETAILS_UPDATE", "GET_ITEM_INFO_RECEIVED", "MERCHANT_SHOW", "MERCHANT_UPDATE", "MERCHANT_CLOSED",

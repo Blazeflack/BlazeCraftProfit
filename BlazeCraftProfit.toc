@@ -2,7 +2,7 @@
 ## Title: BlazeCraftProfit
 ## Notes: Crafting costs and profits using Goldwright minimum and market prices.
 ## Author: Blazeflack
-## Version: 0.1.3
+## Version: 0.1.4
 ## OptionalDeps: Goldwright
 ## SavedVariablesPerCharacter: BlazeCraftProfitDB
 

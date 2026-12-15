@@ -34,4 +34,7 @@ Install alongside [**Goldwright**](https://www.curseforge.com/wow/addons/goldwri
 vendor material costs can still be shown, but auction-dependent values remain unknown.
 
 Amounts are per craft, not per individual output item or the selected batch size.
+Cooking profit estimates include the character's active Master Chef rank.
+Each rank adds a 10% chance of one extra item. At rank 3/5, a recipe that
+normally produces two items averages 2.30 per craft at the same material cost.
 Profit includes the auction house's sales fee. Deposits and failed auctions are not included.
